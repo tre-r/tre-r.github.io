@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tre-r.github.io/sitemap.xml
