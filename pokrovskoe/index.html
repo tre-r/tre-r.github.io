@@ -136,6 +136,21 @@ h3{margin:0 0 4px;font:600 1.35rem/1.2 var(--head);color:var(--blue)}
 
 #ilarion::after{content:"";display:block;position:sticky;bottom:0;height:104px;pointer-events:none;background:linear-gradient(rgba(18,35,52,0),#122334 55%)}
 
+#ilarion .slot{margin:0 auto 26px;width:min(230px,70%)}
+#ilarion .slot .frame{padding:8px;background:var(--gold);border-radius:8px;box-shadow:0 18px 40px rgba(5,14,26,.45)}
+#ilarion .empty{aspect-ratio:1126/1540;display:grid;place-items:center;padding:16px;border-radius:3px;background:#22425a;outline:1px dashed rgba(234,219,168,.6);outline-offset:-12px;font:italic 500 1.15rem/1.35 var(--head);color:#c5d8e4;text-align:center}
+@media (min-width:900px){
+ #ilarion .leaf{max-width:1060px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:56px;align-items:start;padding-top:56px}
+ #ilarion .slot{position:sticky;top:56px;width:100%;margin:0}
+}
+
+/* «Назад» с последнего экрана: кружок разворачивается обратно в пятую главу */
+#app.back #today{transition:none}
+#app.back #now{transition:opacity .9s ease 2.3s,visibility 0s 3.2s}
+#app.back #zoom2{transform:scale(3.4);transition:transform 2.9s cubic-bezier(.55,0,.2,1) .15s}
+#app.back #tag{opacity:0;transition:opacity .4s}
+#app.back #fly{transition:opacity .45s ease 3.1s,visibility 0s 3.55s}
+
 /* номера глав */
 #pages{position:absolute;z-index:9;left:50%;translate:-50% 0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:4px 8px;background:rgba(27,52,72,.88);border:1px solid rgba(198,168,98,.7);border-radius:99px;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
 #app:not([data-s="0"]) #pages{opacity:1;visibility:visible;transition:opacity 1s ease 1.6s}
@@ -208,6 +223,8 @@ button:focus-visible{outline:3px solid #7fc0ff;outline-offset:3px}
 <p class="src">По житию, составленному игуменом Дамаскином (Орловским).</p>
 </div></div></section>
 <section id="ilarion" role="dialog" aria-label="Священномученик Иларион (Троицкий)"><div class="leaf">
+<figure class="slot"><div class="frame"><div class="empty" role="img" aria-label="Место для иконы священномученика Илариона"><span>Место для иконы</span></div></div></figure>
+<div class="words">
 <div class="cross"><svg viewBox="0 0 100 150" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square"><path d="M50 8V142M33 28H67M15 52H85M32 96L68 114"/></g></svg></div>
 <h2>Священномученик Иларион (Троицкий)</h2>
 <p class="sub">архиепископ Верейский · 1886–1929</p>
@@ -222,6 +239,7 @@ button:focus-visible{outline:3px solid #7fc0ff;outline-offset:3px}
 <p>Его не раз арестовывали. С 1923 года он отбывал заключение на Соловках. В 1929 году святителя отправили в ссылку в Среднюю Азию, но по дороге он заболел сыпным тифом и 28 декабря скончался в тюремной больнице Ленинграда. Ему было 43 года.</p>
 <h3>Память</h3>
 <p>Святителя похоронили на кладбище Новодевичьего монастыря в Ленинграде. В 1999 году он прославлен в лике святых. Его мощи покоятся в Сретенском монастыре в Москве. День памяти: 28 декабря.</p>
+</div>
 </div>
 </div><button type="button" id="ilback">← Вернуться к житию</button></section>
 <div id="stagebook"><section id="today" aria-label="Наши дни"><div class="spread">
@@ -279,7 +297,21 @@ function ilar(on){
 }
 who.addEventListener('click',function(){ilar(true)});
 ilback.addEventListener('click',function(){ilar(false)});
+/* обратный ход: кружок вырастает в снимок пятой главы */
+var backT;
+function grow(){
+ var a=fly.getBoundingClientRect(),r=getComputedStyle(fly).borderRadius,el=plate,x=0,y=0;
+ fly.getAnimations().forEach(function(n){n.cancel()});
+ while(el&&el!==app){x+=el.offsetLeft;y+=el.offsetTop;el=el.offsetParent}
+ var seen=y<app.clientHeight,to={left:(seen?x:0)+'px',top:(seen?y:0)+'px',width:(seen?plate.offsetWidth:app.clientWidth)+'px',height:(seen?plate.offsetHeight:app.clientHeight)+'px',borderRadius:'0px'};
+ for(var k in to)fly.style[k]=to[k];
+ fly.animate([{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px',borderRadius:r},to],{duration:2900,delay:150,easing:'cubic-bezier(.55,0,.2,1)',fill:'backwards'});
+}
 function go(n){
+ var rev=n===4&&s===5&&!calm&&!!fly.animate;
+ clearTimeout(backT);app.classList.toggle('back',rev);
+ if(rev){today.scrollTop=0;grow();backT=setTimeout(function(){app.classList.remove('back')},3700)}
+ else if(fly.getAnimations)fly.getAnimations().forEach(function(n){n.cancel()});
  if(n===5){shrink()}
  if(n===2&&s<2)hist.scrollTop=0;
  if(n===3&&s!==4)life.scrollTop=0;
